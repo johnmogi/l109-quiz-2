@@ -760,7 +760,6 @@ if (typeof jQuery === 'undefined') {
     // Initialize the plugin
     $(document).ready(function() {
         initQuizAnswerReselection();
-        setupObserver();
         setupAnswerObserver();
         
         // Check if first question needs immediate processing

@@ -489,6 +489,126 @@ class Lilac_Quiz_Sidebar {
                     'console.log("Lilac Quiz: Answer Reselection script loaded successfully");',
                     'after'
                 );
+                
+                // Add modal functionality with proper styling
+                wp_add_inline_script('lilac-quiz-answer-reselection', '
+                if (!document.getElementById("lilac-modal-styles")) {
+                    const style = document.createElement("style");
+                    style.id = "lilac-modal-styles";
+                    style.textContent = `
+                        .lilac-modal {
+                            display: none;
+                            position: fixed;
+                            z-index: 10000;
+                            left: 0;
+                            top: 0;
+                            width: 100%;
+                            height: 100%;
+                            background-color: rgba(0,0,0,0.7);
+                            align-items: center;
+                            justify-content: center;
+                        }
+                        .lilac-modal.show {
+                            display: flex !important;
+                        }
+                        .lilac-modal-content {
+                            background-color: #ffffff;
+                            width: 90%;
+                            max-width: 500px;
+                            min-width: 300px;
+                            max-height: 70vh;
+                            overflow-y: auto;
+                            border-radius: 8px;
+                            box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+                            position: relative;
+                            direction: rtl;
+                            text-align: right;
+                            font-family: Arial, sans-serif;
+                            margin: 20px;
+                        }
+                        .lilac-modal-close {
+                            position: absolute;
+                            top: 10px;
+                            right: 10px;
+                            background: #dc3545;
+                            color: white;
+                            border: none;
+                            width: 30px;
+                            height: 30px;
+                            cursor: pointer;
+                            font-size: 18px;
+                            display: flex;
+                            align-items: center;
+                            justify-content: center;
+                            border-radius: 50%;
+                            transition: background-color 0.2s ease;
+                            z-index: 10001;
+                        }
+                        .lilac-modal-close:hover {
+                            background: #c82333;
+                        }
+                        .lilac-modal-body {
+                            padding: 40px 20px 20px 20px;
+                            line-height: 1.6;
+                        }
+                        .lilac-modal-body h3 {
+                            margin: 0 0 15px 0;
+                            color: #333;
+                            font-size: 18px;
+                            text-align: right;
+                        }
+                        .lilac-modal-body div {
+                            color: #555;
+                            font-size: 16px;
+                        }
+                    `;
+                    document.head.appendChild(style);
+                }
+                
+                window.showLilacHintModal = function(hintContent) {
+                    const existingModal = document.getElementById("lilac-hint-modal");
+                    if (existingModal) {
+                        existingModal.remove();
+                    }
+                    
+                    const modal = document.createElement("div");
+                    modal.id = "lilac-hint-modal";
+                    modal.className = "lilac-modal";
+                    modal.innerHTML = `
+                        <div class="lilac-modal-content">
+                            <span class="lilac-modal-close">&times;</span>
+                            <div class="lilac-modal-body">
+                                <h3>רמז לשאלה</h3>
+                                <div>${hintContent || "רמז לא נמצא"}</div>
+                            </div>
+                        </div>
+                    `;
+                    
+                    document.body.appendChild(modal);
+                    modal.classList.add("show");
+                    
+                    modal.querySelector(".lilac-modal-close").onclick = function() {
+                        modal.classList.remove("show");
+                        setTimeout(() => modal.remove(), 200);
+                    };
+                    
+                    modal.onclick = function(e) {
+                        if (e.target === modal) {
+                            modal.classList.remove("show");
+                            setTimeout(() => modal.remove(), 200);
+                        }
+                    };
+                    
+                    const escHandler = function(e) {
+                        if (e.keyCode === 27) {
+                            modal.classList.remove("show");
+                            setTimeout(() => modal.remove(), 200);
+                            document.removeEventListener("keydown", escHandler);
+                        }
+                    };
+                    document.addEventListener("keydown", escHandler);
+                };
+                ', 'after');
             }
         }
     }
